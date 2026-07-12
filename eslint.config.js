@@ -19,4 +19,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['src/hooks/**', 'src/lib/**'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])
