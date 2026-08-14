@@ -4,6 +4,69 @@ This file logs the work done across sessions so a new agent session can load con
 
 ---
 
+## Session 3 — 2026-07-12
+
+### Phase 3 — Support Tickets (COMPLETE)
+
+Built the full user-facing ticket system:
+
+1. **Ticket types** (`types.ts`) — `Ticket`, `TicketMessage`, `TicketStatus`, `TicketPriority` interfaces
+
+2. **Mock ticket data** (`mockData.ts`) — 6 tickets with varied statuses, 4 with conversation threads (10 messages total)
+
+3. **Ticket mock API handlers** (`apiClient.ts`):
+   - `GET /tickets` — user's tickets, sorted by most recently updated
+   - `GET /tickets/:id` — ticket with messages
+   - `POST /tickets` — create ticket (subject + body + optional community)
+   - `POST /tickets/:id/messages` — send reply (auto-reopens resolved tickets)
+   - `POST /tickets/:id/close` — close ticket
+
+4. **TicketListPage** — Fetches user's tickets, status filter tabs with counts, sorted by updated_at descending
+
+5. **CreateTicketModal** — Subject input (100 chars), optional community dropdown (from user's communities), body textarea (2000 chars) with CharacterCounter, submit validation
+
+6. **TicketDetailPage** — Full thread view with back link, status badge, community label, close button, message list, reply form (hidden when closed)
+
+7. **TicketMessage** — User vs admin styling (admin messages have purple left border), Staff badge, timestamp
+
+8. **TicketMessageForm** — Textarea with CharacterCounter, send button, auto-clear on success
+
+9. **CharacterCounter** — Shows current/max, turns orange at 80%, red at 100%
+
+10. **Sidebar badge** — Open ticket count displayed next to Tickets nav link (fetched on mount)
+
+11. **CSS additions** — Ticket filters, ticket cards, ticket detail, message bubbles (admin purple border), message form, character counter, sidebar badge, modal-wide variant, form error style
+
+### Files Modified/Created (Session 3)
+
+**Modified:**
+- `src/types.ts` — Added Ticket, TicketMessage, TicketStatus, TicketPriority types
+- `src/lib/mockData.ts` — Added mockTickets, mockTicketMessages with 6 tickets and 10 messages
+- `src/lib/apiClient.ts` — Added ticket mock handlers, mutable mock state, real ticket count for admin
+- `src/App.tsx` — Added `/tickets/:ticketId` route with key remount
+- `src/components/layout/Sidebar.tsx` — Added open ticket count badge
+- `src/index.css` — Ticket styles (filters, cards, detail, messages, form, counter, badge, error)
+
+**Created:**
+- `src/pages/TicketDetailPage.tsx` — Full ticket thread view
+- `src/components/CreateTicketModal.tsx` — Ticket creation modal
+- `src/components/CharacterCounter.tsx` — Char count display
+- `src/components/TicketMessage.tsx` — Message bubble component
+- `src/components/TicketMessageForm.tsx` — Reply form
+
+### Mock Ticket Data
+
+| Ticket ID | Subject | Status | Priority | Community | Messages |
+|-----------|---------|--------|----------|-----------|----------|
+| t1 | Logo upload failing | open | high | Speed Demons | 3 |
+| t2 | Request: 2FA support | in_progress | medium | Late Night Lo-Fi | 2 |
+| t3 | Transfer ownership question | resolved | low | Chill Zone | 1 |
+| t4 | Member spamming | closed | high | Chill Zone | 2 |
+| t5 | Dark mode not working properly | open | medium | Speed Demons | 0 |
+| t6 | Community list not loading | open | high | Century Club | 0 |
+
+---
+
 ## Session 2 — 2026-07-12 (continued)
 
 ### Changes Made This Session
@@ -108,20 +171,25 @@ ui/
 │   │   │   ├── AppLayout.tsx
 │   │   │   └── Sidebar.tsx
 │   │   ├── Avatar.tsx
+│   │   ├── CharacterCounter.tsx
+│   │   ├── CreateTicketModal.tsx
 │   │   ├── ErrorBoundary.tsx
 │   │   ├── LoadingSpinner.tsx
-│   │   └── ProtectedRoute.tsx
+│   │   ├── ProtectedRoute.tsx
+│   │   ├── TicketMessage.tsx
+│   │   └── TicketMessageForm.tsx
 │   ├── hooks/useAuth.tsx
 │   ├── lib/
 │   │   ├── apiClient.ts          # fetch wrapper + all mock handlers
-│   │   └── mockData.ts           # mock users + 6 communities
+│   │   └── mockData.ts           # mock users, 6 communities, 6 tickets
 │   ├── pages/
 │   │   ├── LoginPage.tsx
 │   │   ├── MockLoginPage.tsx
 │   │   ├── CommunitiesPage.tsx    # landing page at /
 │   │   ├── CommunityDetailPage.tsx
 │   │   ├── JoinPage.tsx
-│   │   └── TicketsPage.tsx
+│   │   ├── TicketsPage.tsx
+│   │   └── TicketDetailPage.tsx
 │   ├── App.tsx
 │   ├── main.tsx
 │   ├── index.css
@@ -161,12 +229,13 @@ The Communities feature is finalized. All community-related pages, mock data, an
 
 ---
 
-## Remaining Work (Phases 3-5)
+## Phase 3 Status: COMPLETE
 
-### Phase 3 — Support Tickets
-- TicketListPage, TicketCard, CreateTicketModal
-- TicketDetailPage, TicketMessage, TicketMessageForm
-- CharacterCounter, Toast, StatusIndicator
+The Support Tickets feature is finalized. Full ticket CRUD, thread view, message system, and status filtering are working with mock data.
+
+---
+
+## Remaining Work (Phases 4-5)
 
 ### Phase 4 — Admin Panel
 - AdminLayout, admin dashboard

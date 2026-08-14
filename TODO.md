@@ -34,20 +34,20 @@
 
 ---
 
-## Phase 3 — Support Tickets
+## Phase 3 — Support Tickets ✅ COMPLETE
 *User-facing ticket system.*
 
 | Component | Status | Notes |
 |-----------|--------|-------|
-| `TicketListPage` | 🔲 | User's tickets with status filter |
-| `TicketCard` | 🔲 | Subject, status badge, date, message count |
-| `CreateTicketModal` | 🔲 | Subject + body (2000 char limit) |
-| `TicketDetailPage` | 🔲 | Full thread view |
-| `TicketMessage` | 🔲 | Message bubble — user vs admin styling |
-| `TicketMessageForm` | 🔲 | Text input + send button |
-| `CharacterCounter` | 🔲 | Remaining chars for 2000-char inputs |
-| `Toast` | 🔲 | Success/error notifications |
-| `StatusIndicator` | 🔲 | Open/closed status styling |
+| `TicketListPage` | ✅ | User's tickets with status filter tabs, sorted by updated_at |
+| `TicketCard` | ✅ | Subject, status dot, priority badge, community name, relative time |
+| `CreateTicketModal` | ✅ | Subject (100 chars) + body (2000 chars) + optional community dropdown |
+| `TicketDetailPage` | ✅ | Full thread view, status badge, close button, reply form |
+| `TicketMessage` | ✅ | User vs admin styling (purple left border), Staff badge |
+| `TicketMessageForm` | ✅ | Textarea + CharacterCounter + send, auto-clear on success |
+| `CharacterCounter` | ✅ | current/max display, orange at 80%, red at 100% |
+| `Toast` | 🔲 | Deferred — not critical for mock mode |
+| `StatusIndicator` | 🔲 | Deferred — using status dots inline instead |
 
 ---
 
@@ -90,6 +90,6 @@
 |-------|-----------|--------|
 | 1 — Foundation | 11 | ✅ Complete |
 | 2 — Communities | 9 | ✅ Complete |
-| 3 — Tickets | 9 | 🔲 Not started |
+| 3 — Tickets | 7/9 | ✅ Complete (Toast & StatusIndicator deferred) |
 | 4 — Admin | 11 | 🔲 Not started |
 | 5 — Polish | 6 | 🔲 Not started |

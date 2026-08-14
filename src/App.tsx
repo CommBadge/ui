@@ -7,8 +7,10 @@ import { LoginPage } from './pages/LoginPage'
 import { CommunitiesPage } from './pages/CommunitiesPage'
 import { CommunityDetailPage } from './pages/CommunityDetailPage'
 import { TicketsPage } from './pages/TicketsPage'
+import { TicketDetailPage } from './pages/TicketDetailPage'
 import { MockLoginPage } from './pages/MockLoginPage'
 import { JoinPage } from './pages/JoinPage'
+import { SettingsPage } from './pages/SettingsPage'
 
 const MOCK = import.meta.env.VITE_MOCK === 'true'
 
@@ -27,6 +29,8 @@ function AppRoutes() {
           <Route path="/communities" element={<CommunitiesPage />} />
           <Route path="/communities/:communityId" element={<CommunityDetailPage key={location.pathname} />} />
           <Route path="/tickets" element={<TicketsPage />} />
+          <Route path="/tickets/:ticketId" element={<TicketDetailPage key={location.pathname} />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
     </Routes>

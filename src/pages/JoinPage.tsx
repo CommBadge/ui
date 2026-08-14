@@ -72,7 +72,7 @@ export function JoinPage() {
     try {
       const res = await api.post<{ status: string }>(`/communities/join/${joinLinkId}`)
       if (res.status === 'joined') {
-        navigate(`/communities/${community.id}`)
+        navigate(`/communities/${community!.id}`)
       } else if (res.status === 'pending') {
         startPolling()
       }

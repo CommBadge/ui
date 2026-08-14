@@ -1,4 +1,4 @@
-import type { WhoamiResponse, CommunityDetail, CommunityMember } from '../types'
+import type { WhoamiResponse, CommunityDetail, CommunityMember, Ticket, TicketMessage } from '../types'
 
 function generateMembers(count: number, onlineCount: number, startId: number, extraMembers?: CommunityMember[]): CommunityMember[] {
   const members: CommunityMember[] = extraMembers ? [...extraMembers] : []
@@ -23,6 +23,7 @@ export const mockUser: WhoamiResponse = {
   display_name: 'TestStreamer',
   email: 'test@example.com',
   avatar_url: '',
+  shoutout_template: 'Go check out {twitch_url}!',
   communities: [
     {
       id: 'c1a2b3c4-d5e6-7890-abcd-ef1234567890',
@@ -223,3 +224,33 @@ export const mockCommunityDetails: Record<string, CommunityDetail> = {
     ],
   },
 }
+
+// ── Ticket mock data ──────────────────────────────────
+
+export const mockTicketMessages: Record<string, TicketMessage[]> = {
+  't1': [
+    { id: 'm1', ticket_id: 't1', user_id: '12345678', display_name: 'TestStreamer', avatar_url: '', content: 'I can\'t seem to upload a logo to my community. It keeps failing with a network error.', created_at: '2026-07-12T10:00:00Z', is_admin: false },
+    { id: 'm2', ticket_id: 't1', user_id: '99999999', display_name: 'AdminUser', avatar_url: '', content: 'Thanks for reporting! Can you tell me which browser you\'re using? Also, try clearing your cache and uploading again.', created_at: '2026-07-12T10:15:00Z', is_admin: true },
+    { id: 'm3', ticket_id: 't1', user_id: '12345678', display_name: 'TestStreamer', avatar_url: '', content: 'I\'m on Chrome 126. Cleared cache but still getting the same error.', created_at: '2026-07-12T10:22:00Z', is_admin: false },
+  ],
+  't2': [
+    { id: 'm4', ticket_id: 't2', user_id: '33333333', display_name: 'NightOwl', avatar_url: '', content: 'Is there a way to enable two-factor authentication for my community settings?', created_at: '2026-07-11T22:00:00Z', is_admin: false },
+    { id: 'm5', ticket_id: 't2', user_id: '99999999', display_name: 'AdminUser', avatar_url: '', content: 'Not yet, but 2FA support is planned for the next release. We\'ll announce it when it\'s available.', created_at: '2026-07-11T22:30:00Z', is_admin: true },
+  ],
+  't3': [
+    { id: 'm6', ticket_id: 't3', user_id: '55555555', display_name: 'LofiFan', avatar_url: '', content: 'How do I transfer ownership of my community?', created_at: '2026-07-10T14:00:00Z', is_admin: false },
+  ],
+  't4': [
+    { id: 'm7', ticket_id: 't4', user_id: '22222222', display_name: 'ChillKing', avatar_url: '', content: 'A member is spamming messages in my community. Can you help?', created_at: '2026-07-12T08:00:00Z', is_admin: false },
+    { id: 'm8', ticket_id: 't4', user_id: '99999999', display_name: 'AdminUser', avatar_url: '', content: 'I\'ve looked into it. The user has been issued a warning. If it continues, let us know and we can escalate to a ban.', created_at: '2026-07-12T08:10:00Z', is_admin: true },
+  ],
+}
+
+export const mockTickets: Ticket[] = [
+  { id: 't1', subject: 'Logo upload failing', status: 'open', priority: 'high', created_by: '12345678', created_at: '2026-07-12T10:00:00Z', updated_at: '2026-07-12T10:22:00Z', community_id: 'c1a2b3c4-d5e6-7890-abcd-ef1234567890', community_name: 'Speed Demons' },
+  { id: 't2', subject: 'Request: 2FA support', status: 'in_progress', priority: 'medium', created_by: '33333333', created_at: '2026-07-11T22:00:00Z', updated_at: '2026-07-11T22:30:00Z', community_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012', community_name: 'Late Night Lo-Fi' },
+  { id: 't3', subject: 'Transfer ownership question', status: 'resolved', priority: 'low', created_by: '55555555', created_at: '2026-07-10T14:00:00Z', updated_at: '2026-07-10T14:05:00Z', community_id: 'c2b3c4d5-e6f7-8901-bcde-f12345678901', community_name: 'Chill Zone' },
+  { id: 't4', subject: 'Member spamming', status: 'closed', priority: 'high', created_by: '22222222', created_at: '2026-07-12T08:00:00Z', updated_at: '2026-07-12T08:15:00Z', community_id: 'c2b3c4d5-e6f7-8901-bcde-f12345678901', community_name: 'Chill Zone' },
+  { id: 't5', subject: 'Dark mode not working properly', status: 'open', priority: 'medium', created_by: '66666666', created_at: '2026-07-12T11:00:00Z', updated_at: '2026-07-12T11:00:00Z', community_id: 'c1a2b3c4-d5e6-7890-abcd-ef1234567890', community_name: 'Speed Demons' },
+  { id: 't6', subject: 'Community list not loading', status: 'open', priority: 'high', created_by: '77777777', created_at: '2026-07-12T12:00:00Z', updated_at: '2026-07-12T12:00:00Z', community_id: 'c4e5f6a7-b8c9-0123-defa-234567890123', community_name: 'Century Club' },
+]

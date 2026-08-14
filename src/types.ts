@@ -47,7 +47,35 @@ export interface CommunityDetail extends CommunityBrief {
 }
 
 export interface WhoamiResponse extends User {
+  shoutout_template: string
   communities: CommunityBrief[]
+}
+
+export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
+export type TicketPriority = 'low' | 'medium' | 'high'
+
+export interface Ticket {
+  id: string
+  subject: string
+  status: TicketStatus
+  priority: TicketPriority
+  created_by: string
+  created_at: string
+  updated_at: string
+  community_id?: string
+  community_name?: string
+  messages?: TicketMessage[]
+}
+
+export interface TicketMessage {
+  id: string
+  ticket_id: string
+  user_id: string
+  display_name: string
+  avatar_url: string
+  content: string
+  created_at: string
+  is_admin: boolean
 }
 
 export interface ApiError {

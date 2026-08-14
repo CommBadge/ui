@@ -12,6 +12,8 @@
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
   --twitch: #9146ff;
   --twitch-hover: #772ce8;
+  --discord: #5865f2;
+  --discord-hover: #4752c4;
   --success: #16a34a;
   --danger: #dc2626;
   --warning: #d97706;
@@ -103,14 +105,14 @@ h1, h2, h3 {
   font-size: 13px;
 }
 
-.btn--twitch {
-  background: var(--twitch);
+.btn--discord {
+  background: var(--discord);
   color: #fff;
   font-size: 16px;
   padding: 12px 24px;
 }
-.btn--twitch:hover {
-  background: var(--twitch-hover);
+.btn--discord:hover {
+  background: var(--discord-hover);
 }
 
 .btn__icon {
@@ -1066,4 +1068,379 @@ h1, h2, h3 {
   color: var(--danger);
   text-align: center;
   margin-bottom: 16px;
+}
+
+/* ── Ticket Filters ──────────────────── */
+
+.ticket-filters {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.ticket-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ticket-filter-btn:hover {
+  background: var(--surface);
+  color: var(--text-h);
+}
+
+.ticket-filter-btn--active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.ticket-filter-count {
+  font-size: 11px;
+  min-width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ticket-filter-btn--active .ticket-filter-count {
+  background: var(--accent-border);
+  color: var(--accent);
+}
+
+/* ── Ticket List ─────────────────────── */
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ticket-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.ticket-card:hover {
+  box-shadow: var(--shadow);
+  border-color: var(--accent-border);
+}
+
+.ticket-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.ticket-card__subject {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticket-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ticket-status-dot--lg {
+  width: 10px;
+  height: 10px;
+}
+
+.ticket-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text);
+  padding-left: 18px;
+}
+
+.ticket-card__community {
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.ticket-card__time {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+/* ── Badge Extensions ────────────────── */
+
+.badge--priority {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.badge--priority-high {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--danger);
+}
+
+.badge--priority-medium {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--warning);
+}
+
+.badge--priority-low {
+  background: rgba(22, 163, 74, 0.15);
+  color: var(--success);
+}
+
+.badge--status {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge--admin {
+  background: rgba(145, 70, 255, 0.15);
+  color: var(--twitch);
+}
+
+/* ── Ticket Detail ───────────────────── */
+
+.ticket-detail__header {
+  margin-bottom: 24px;
+}
+
+.ticket-detail__title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ticket-detail__title {
+  flex: 1;
+}
+
+.ticket-detail__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.ticket-detail__community {
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.ticket-detail__date {
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+/* ── Ticket Messages ─────────────────── */
+
+.ticket-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ticket-msg {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: var(--surface);
+}
+
+.ticket-msg--admin {
+  border-left: 3px solid var(--twitch);
+}
+
+.ticket-msg__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.ticket-msg__name {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.ticket-msg__time {
+  margin-left: auto;
+  opacity: 0.5;
+  font-size: 12px;
+}
+
+.ticket-msg__body {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--text-h);
+  white-space: pre-wrap;
+}
+
+/* ── Ticket Message Form ─────────────── */
+
+.ticket-msg-form {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--surface);
+}
+
+.ticket-msg-form__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+/* ── Character Counter ───────────────── */
+
+.char-counter {
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.char-counter--warn {
+  color: var(--warning);
+  opacity: 1;
+}
+
+.char-counter--limit {
+  color: var(--danger);
+  opacity: 1;
+  font-weight: 600;
+}
+
+/* ── Sidebar Badge ───────────────────── */
+
+.sidebar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+/* ── Modal Wide Variant ──────────────── */
+
+.modal--wide {
+  max-width: 560px;
+}
+
+/* ── Form Error ──────────────────────── */
+
+.form-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: rgba(220, 38, 38, 0.08);
+  border-radius: 6px;
+}
+
+/* ── Settings Page ───────────────────── */
+
+.settings-page {
+  max-width: 720px;
+}
+
+.settings-page__title {
+  font-size: 26px;
+  margin-bottom: 24px;
+}
+
+.settings-page__section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.settings-page__heading {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.settings-page__desc {
+  font-size: 14px;
+  color: var(--text-m);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.settings-page__desc code {
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.settings-page__counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-m);
+}
+
+.settings-page__actions {
+  margin-top: 16px;
+}
+
+.settings-page__success {
+  color: #15803d;
+  font-size: 14px;
+  margin-top: 12px;
 }

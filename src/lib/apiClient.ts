@@ -1,5 +1,5 @@
-import { mockUser as defaultMockUser, mockAdminUser, mockCommunityDetails } from './mockData'
-import type { WhoamiResponse, CommunityDetail } from '../types'
+import { mockUser as defaultMockUser, mockAdminUser, mockCommunityDetails, mockTickets, mockTicketMessages } from './mockData'
+import type { WhoamiResponse, CommunityDetail, Ticket, TicketMessage } from '../types'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 const MOCK = import.meta.env.VITE_MOCK === 'true'
@@ -18,6 +18,8 @@ export class ApiError extends Error {
 
 let mockIsAdmin = false
 let currentUser: WhoamiResponse | null = null
+let mockTicketsData: Ticket[] = [...mockTickets]
+let mockTicketMessagesData: Record<string, TicketMessage[]> = { ...mockTicketMessages }
 
 function parseCommunityId(path: string): string | null {
   const m = path.match(/^\/communities\/([a-f0-9-]+)/)
@@ -34,6 +36,14 @@ async function mockRequest<T>(path: string, options: RequestInit = {}): Promise<
     return currentUser as T
   }
 
+  // PATCH /me/shoutout-template
+  if (path === '/me/shoutout-template' && method === 'PATCH') {
+    if (!currentUser) throw new ApiError(401, 'unauthorized')
+    const body = JSON.parse(options.body as string) as { template: string }
+    currentUser.shoutout_template = body.template
+    return { message: 'shoutout template updated', template: body.template } as T
+  }
+
   if (path === '/auth/logout' && method === 'POST') {
     currentUser = null
     mockIsAdmin = false
@@ -42,7 +52,7 @@ async function mockRequest<T>(path: string, options: RequestInit = {}): Promise<
 
   if (path === '/admin/tickets/count' && method === 'GET') {
     if (!mockIsAdmin) throw new ApiError(403, 'forbidden')
-    return { count: 5 } as T
+    return { count: mockTicketsData.filter((t) => t.status === 'open').length } as T
   }
 
   if (path.startsWith('/admin/')) {
@@ -297,6 +307,101 @@ async function mockRequest<T>(path: string, options: RequestInit = {}): Promise<
     return { message: 'denied' } as T
   }
 
+  // ── Ticket handlers ──────────────────────────
+
+  // GET /tickets
+  if (path === '/tickets' && method === 'GET') {
+    if (!currentUser) throw new ApiError(401, 'unauthorized')
+    const userTickets = mockTicketsData
+      .filter((t) => t.created_by === currentUser!.id)
+      .map((t) => ({ ...t }))
+      .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+    return userTickets as T
+  }
+
+  // GET /tickets/:id
+  const ticketMatch = path.match(/^\/tickets\/([a-f0-9-]+)$/)
+  if (ticketMatch && method === 'GET') {
+    if (!currentUser) throw new ApiError(401, 'unauthorized')
+    const ticket = mockTicketsData.find((t) => t.id === ticketMatch[1])
+    if (!ticket) throw new ApiError(404, 'ticket not found')
+    const messages = mockTicketMessagesData[ticket.id] ?? []
+    return { ...ticket, messages: [...messages] } as T
+  }
+
+  // POST /tickets
+  if (path === '/tickets' && method === 'POST') {
+    if (!currentUser) throw new ApiError(401, 'unauthorized')
+    const body = JSON.parse(options.body as string) as { subject: string; body: string; community_id?: string }
+    if (!body.subject.trim() || !body.body.trim()) throw new ApiError(400, 'subject and body required')
+    const id = crypto.randomUUID()
+    const now = new Date().toISOString()
+    const community = body.community_id ? mockCommunityDetails[body.community_id] : null
+    const newTicket: Ticket = {
+      id,
+      subject: body.subject.trim(),
+      status: 'open',
+      priority: 'medium',
+      created_by: currentUser.id,
+      created_at: now,
+      updated_at: now,
+      community_id: body.community_id || undefined,
+      community_name: community?.name,
+    }
+    const firstMessage: TicketMessage = {
+      id: crypto.randomUUID(),
+      ticket_id: id,
+      user_id: currentUser.id,
+      display_name: currentUser.display_name,
+      avatar_url: currentUser.avatar_url,
+      content: body.body.trim(),
+      created_at: now,
+      is_admin: false,
+    }
+    mockTicketsData = [newTicket, ...mockTicketsData]
+    mockTicketMessagesData = { ...mockTicketMessagesData, [id]: [firstMessage] }
+    return { ...newTicket, messages: [firstMessage] } as T
+  }
+
+  // POST /tickets/:id/messages
+  const msgMatch = path.match(/^\/tickets\/([a-f0-9-]+)\/messages$/)
+  if (msgMatch && method === 'POST') {
+    if (!currentUser) throw new ApiError(401, 'unauthorized')
+    const ticket = mockTicketsData.find((t) => t.id === msgMatch[1])
+    if (!ticket) throw new ApiError(404, 'ticket not found')
+    if (ticket.status === 'closed') throw new ApiError(400, 'ticket is closed')
+    const body = JSON.parse(options.body as string) as { content: string }
+    if (!body.content.trim()) throw new ApiError(400, 'content required')
+    const msg: TicketMessage = {
+      id: crypto.randomUUID(),
+      ticket_id: ticket.id,
+      user_id: currentUser.id,
+      display_name: currentUser.display_name,
+      avatar_url: currentUser.avatar_url,
+      content: body.content.trim(),
+      created_at: new Date().toISOString(),
+      is_admin: mockIsAdmin,
+    }
+    mockTicketMessagesData = {
+      ...mockTicketMessagesData,
+      [ticket.id]: [...(mockTicketMessagesData[ticket.id] ?? []), msg],
+    }
+    const updatedTicket: Ticket = { ...ticket, updated_at: msg.created_at, status: ticket.status === 'resolved' ? 'open' : ticket.status }
+    mockTicketsData = mockTicketsData.map((t) => t.id === ticket.id ? updatedTicket : t)
+    return { ...updatedTicket, messages: [...(mockTicketMessagesData[ticket.id] ?? [])] } as T
+  }
+
+  // POST /tickets/:id/close
+  const closeMatch = path.match(/^\/tickets\/([a-f0-9-]+)\/close$/)
+  if (closeMatch && method === 'POST') {
+    if (!currentUser) throw new ApiError(401, 'unauthorized')
+    const ticket = mockTicketsData.find((t) => t.id === closeMatch[1])
+    if (!ticket) throw new ApiError(404, 'ticket not found')
+    const closed: Ticket = { ...ticket, status: 'closed', updated_at: new Date().toISOString() }
+    mockTicketsData = mockTicketsData.map((t) => t.id === ticket.id ? closed : t)
+    return closed as T
+  }
+
   return {} as T
 }
 
@@ -314,7 +419,10 @@ export function mockIsLoggedIn() {
 // ── Real fetch ──────────────────────────────────────────
 
 async function realRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  // Auth routes live at the root (/auth/...); everything else is mounted under
+  // /api by the server. Prefix accordingly so callers can use the bare path.
+  const fullPath = path.startsWith('/auth') || path.startsWith('/api') ? path : `/api${path}`
+  const res = await fetch(`${BASE_URL}${fullPath}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
@@ -345,11 +453,11 @@ const handler = MOCK ? mockRequest : realRequest
 export const api = {
   get: <T>(path: string) => handler<T>(path),
   post: <T>(path: string, body?: unknown) =>
-    handler<T>(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined }),
+    handler<T>(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }),
   put: <T>(path: string, body?: unknown) =>
-    handler<T>(path, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
+    handler<T>(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }),
   patch: <T>(path: string, body?: unknown) =>
-    handler<T>(path, { method: 'PATCH', body: body ? JSON.stringify(body) : undefined }),
+    handler<T>(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }),
   delete: <T>(path: string) => handler<T>(path, { method: 'DELETE' }),
   upload: <T>(path: string, file: File) => {
     if (MOCK) return handler<T>(path, { method: 'POST' })
